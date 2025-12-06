@@ -135,27 +135,26 @@ MainComponent::MainComponent()
      remoteCommands.start();
     #endif
 
-    #if JUCE_WINDOWS
-    WindowsMediaKeys::getInstance().setCallbacks (
-        // Play / Pause
-        [this]
-        {
-            // 確保在 MessageThread 執行（callAsync 裡再包一次也沒關係）
-            togglePlayPause();
-        },
-        // Next
-        [this]
-        {
-            playNextInPlaylist();
-        },
-        // Prev
-        [this]
-        {
-            playPreviousInPlaylist();
-        });
-
-    WindowsMediaKeys::getInstance().install();
-    #endif
+    //#if JUCE_WINDOWS
+    //WindowsMediaKeys::getInstance().setCallbacks (
+    //    // Play / Pause
+    //    [this]
+    //    {
+    //        // 確保在 MessageThread 執行（callAsync 裡再包一次也沒關係）
+    //        togglePlayPause();
+    //    },
+    //    // Next
+    //    [this]
+    //    {
+    //        playNextInPlaylist();
+    //    },
+    //    // Prev
+    //    [this]
+    //    {
+    //        playPreviousInPlaylist();
+    //    });
+    //WindowsMediaKeys::getInstance().install();
+    //#endif
 
     #if JUCE_ANDROID
     ensureAndroidFilePermissions();
@@ -169,7 +168,7 @@ MainComponent::~MainComponent()
     #endif
     
     #if JUCE_WINDOWS
-    WindowsMediaKeys::getInstance().uninstall();
+    //WindowsMediaKeys::getInstance().uninstall();
     winSMTC.shutdown();
     #endif
     
