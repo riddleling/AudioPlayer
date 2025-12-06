@@ -1,0 +1,15 @@
+# AudioPlayer
+
+A lightweight audio player.
+
+## Features
+
+- Supports MP3, WAV, and FLAC audio files.
+- Adjustable EQ for low, mid, and high frequencies.
+- Displays the left and right channel waveforms.
+- Displays the audio spectrum.
+
+## Screenshot
+
+![AudioPlayer](image.png)
+

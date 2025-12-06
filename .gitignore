@@ -1,0 +1,15 @@
+# Windows image file caches
+Thumbs.db
+
+# Windows Folder config file
+Desktop.ini
+
+# macOS
+.DS_Store
+
+Builds/
+JuceLibraryCode/
+.vscode/
+
+# Android
+local.properties
