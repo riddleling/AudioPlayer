@@ -99,7 +99,7 @@ MainComponent::MainComponent()
     // 設定 Spectrum Theme：
     spectrumDisplay.setTheme (SpectrumDisplay::Theme::AppleVibrant2);
 
-    setSize (880, 450);
+    setSize (820, 450);
 
     // 設定 audio device
     setAudioChannels (0, 2); // 0 inputs, 2 outputs
