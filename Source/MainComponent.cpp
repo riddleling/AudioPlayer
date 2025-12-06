@@ -1,8 +1,5 @@
 #include "MainComponent.h"
 
-
-
-
 MainComponent::MainComponent()
     : thumbnailCache (10),
       waveformDisplay (formatManager, thumbnailCache)
@@ -173,6 +170,7 @@ MainComponent::~MainComponent()
     
     #if JUCE_WINDOWS
     WindowsMediaKeys::getInstance().uninstall();
+    winSMTC.shutdown();
     #endif
     
     shutdownAudio();
@@ -351,6 +349,49 @@ void MainComponent::resized()
 
     spectrumDisplay.setBounds (specArea.reduced (10));
 }
+
+void MainComponent::parentHierarchyChanged()
+{
+    juce::AudioAppComponent::parentHierarchyChanged();
+
+    #if JUCE_WINDOWS
+    if (auto* peer = getPeer())
+    {
+        HWND hwnd = (HWND) peer->getNativeHandle();
+
+        WindowsMediaCommandCenter::Callbacks cb;
+        cb.onPlay = [this]
+        {
+            if (! isPlaying())
+                togglePlayPause();
+        };
+
+        cb.onPause = [this]
+        {
+            if (isPlaying())
+                togglePlayPause();
+        };
+
+        cb.onTogglePlayPause = [this]
+        {
+            togglePlayPause();
+        };
+
+        cb.onNext = [this]
+        {
+            playNextInPlaylist();
+        };
+
+        cb.onPrevious = [this]
+        {
+            playPreviousInPlaylist();
+        };
+
+        winSMTC.initialise (hwnd, cb);
+    }
+    #endif
+}
+
 
 //==============================================================================
 // ListBoxModel
@@ -565,6 +606,10 @@ void MainComponent::togglePlayPause()
         transportSource.start();
 
     updatePlayButtonText();
+    
+    #if JUCE_WINDOWS
+    winSMTC.setIsPlaying (transportSource.isPlaying());
+    #endif
 }
 
 bool MainComponent::isPlaying() const
@@ -713,6 +758,11 @@ void MainComponent::timerCallback()
         const bool playing = transportSource.isPlaying();
         juceNowPlayingUpdatePlayback (currentPos, playing);
         #endif
+        
+        #if JUCE_WINDOWS
+        winSMTC.setTimeline (currentPos, duration);
+        winSMTC.setIsPlaying (transportSource.isPlaying());
+        #endif
 
 
         //==== A-B REPEAT（優先權最高）====
@@ -804,6 +854,23 @@ void MainComponent::loadFile (const juce::File& file)
                 {},                                    // artist
                 duration
             );
+        }
+        #endif
+        
+        #if JUCE_WINDOWS
+        if (reader != nullptr)
+        {
+            const double duration = reader->lengthInSamples / reader->sampleRate;
+
+            winSMTC.setNowPlaying (
+                file.getFileNameWithoutExtension(), // title
+                {},                                 // artist
+                {}                                  // album
+            );
+
+            // 剛載入新檔案，預設位置在 0
+            winSMTC.setTimeline (0.0, duration);
+            winSMTC.setIsPlaying (transportSource.isPlaying());
         }
         #endif
     }

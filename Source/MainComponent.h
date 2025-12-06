@@ -9,6 +9,7 @@
 
 #if JUCE_WINDOWS
  #include "WindowsMediaKeys.h"
+ #include "WindowsMediaCommandCenter.h"
 #endif
 
 
@@ -98,6 +99,7 @@ public:
 
     // Component
     void resized() override;
+    void parentHierarchyChanged() override;
 
     // ListBoxModel
     int getNumRows() override;
@@ -113,12 +115,14 @@ public:
     // 新增這兩個函式（給 playButton 和 remote command 共用）
     void togglePlayPause();
     bool isPlaying() const;
-    
-    
 
 private:
     #if JUCE_MAC
     MacRemoteCommandCenter remoteCommands;
+    #endif
+    
+    #if JUCE_WINDOWS
+    WindowsMediaCommandCenter winSMTC;
     #endif
     
     // 內部 helper
