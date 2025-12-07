@@ -569,6 +569,9 @@ void MainComponent::loadFolder (const juce::File& folder)
 
     if (! folder.isDirectory())
         return;
+    
+    // 這裡更新視窗 title
+    updateWindowTitleForFolder (folder);
 
     juce::Array<juce::File> files;
     folder.findChildFiles (files, juce::File::findFiles, false);
@@ -593,6 +596,23 @@ void MainComponent::loadFolder (const juce::File& folder)
     else
         currentFileIndex = -1;
 }
+
+void MainComponent::updateWindowTitleForFolder (const juce::File& folder)
+{
+   #if JUCE_MAC || JUCE_WINDOWS
+    // 取得 App 名稱（來自 JUCEApplication）
+    juce::String appName = "AudioPlayer";
+
+    if (auto* app = juce::JUCEApplication::getInstance())
+        appName = app->getApplicationName();
+
+    auto folderName = folder.getFileName();
+
+    if (auto* window = findParentComponentOfClass<juce::DocumentWindow>())
+        window->setName (appName + " - " + folderName);
+   #endif
+}
+
 
 void MainComponent::togglePlayPause()
 {

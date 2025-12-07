@@ -134,6 +134,7 @@ private:
     void playNextInPlaylist();
     void loadFolder (const juce::File& folder);
     void loadFile (const juce::File& file);
+    void updateWindowTitleForFolder (const juce::File& folder);
 
     // Listeners
     void buttonClicked (juce::Button* button) override;
