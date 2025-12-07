@@ -10,8 +10,6 @@
 
 #include "WindowsMediaCommandCenter.h"
 
-#include "WindowsMediaCommandCenter.h"
-
 #if JUCE_WINDOWS
 
 #include <algorithm> // for std::max
