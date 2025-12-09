@@ -135,6 +135,7 @@ private:
     void loadFolder (const juce::File& folder);
     void loadFile (const juce::File& file);
     void updateWindowTitleForFolder (const juce::File& folder);
+    void updateABMarkersOnWaveform();  // 專門更新 Waveform 的 A/B 線
 
     // Listeners
     void buttonClicked (juce::Button* button) override;
@@ -173,6 +174,7 @@ private:
     juce::ToggleButton abRepeatButton;
     juce::TextButton  setAButton;
     juce::TextButton  setBButton;
+    juce::TextButton  clearABButton;
 
     double loopPointA = 0.0;
     double loopPointB = 0.0;

@@ -94,6 +94,23 @@ public:
 
             g.setColour (juce::Colours::red);
             g.drawLine (x, boundsF.getY(), x, boundsF.getBottom(), 2.0f);
+            
+            // =========================================================
+            // 畫 A / B 標記線（如果有開啟）
+            // =========================================================
+            if (showAMarker)
+            {
+                auto ax = (float) (boundsF.getX() + aMarkerPosNorm * boundsF.getWidth());
+                g.setColour (juce::Colours::green); // A 線：綠色
+                g.drawLine (ax, boundsF.getY(), ax, boundsF.getBottom(), 1.5f);
+            }
+
+            if (showBMarker)
+            {
+                auto bx = (float) (boundsF.getX() + bMarkerPosNorm * boundsF.getWidth());
+                g.setColour (juce::Colours::blue); // B 線：藍色
+                g.drawLine (bx, boundsF.getY(), bx, boundsF.getBottom(), 1.5f);
+            }
         }
         else
         {
@@ -111,6 +128,22 @@ public:
         playheadPosNorm = juce::jlimit (0.0, 1.0, posNorm);
         repaint();
     }
+    
+    // A 標記：0.0 ~ 1.0；shouldShow = 是否畫線
+    void setAMarkerPosition (double posNorm, bool shouldShow)
+    {
+        aMarkerPosNorm = juce::jlimit (0.0, 1.0, posNorm);
+        showAMarker    = shouldShow;
+        repaint();
+    }
+    
+    // B 標記：0.0 ~ 1.0；shouldShow = 是否畫線
+    void setBMarkerPosition (double posNorm, bool shouldShow)
+    {
+        bMarkerPosNorm = juce::jlimit (0.0, 1.0, posNorm);
+        showBMarker    = shouldShow;
+        repaint();
+    }
 
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override
@@ -120,5 +153,11 @@ private:
 
     juce::AudioThumbnail thumbnail;
     double playheadPosNorm = 0.0; // 0.0~1.0
+    
+    // A / B 標記（0.0~1.0）
+    double aMarkerPosNorm  = 0.0;
+    double bMarkerPosNorm  = 0.0;
+    bool   showAMarker     = false;
+    bool   showBMarker     = false;
 };
 

@@ -57,6 +57,10 @@ MainComponent::MainComponent()
     addAndMakeVisible (setBButton);
     setBButton.setButtonText ("Set B");
     setBButton.addListener (this);
+    
+    addAndMakeVisible (clearABButton);
+    clearABButton.setButtonText ("Reset A-B");
+    clearABButton.addListener (this);
 
     // EQ sliders
     auto setupGainSlider = [this](juce::Slider& s, const juce::String& name)
@@ -96,7 +100,7 @@ MainComponent::MainComponent()
     // 設定 Spectrum Theme：
     spectrumDisplay.setTheme (SpectrumDisplay::Theme::AppleVibrant2);
 
-    setSize (820, 450);
+    setSize (910, 500);
 
     // 設定 audio device
     setAudioChannels (0, 2); // 0 inputs, 2 outputs
@@ -301,6 +305,7 @@ void MainComponent::resized()
     abRepeatButton.setBounds (topRow.removeFromLeft (65).reduced (5, 0));
     setAButton.setBounds     (topRow.removeFromLeft (60).reduced (5, 0));
     setBButton.setBounds     (topRow.removeFromLeft (60).reduced (5, 0));
+    clearABButton.setBounds  (topRow.removeFromLeft (90).reduced (5, 0));
 
     // 播放位置 slider
     area.removeFromTop (10);
@@ -312,7 +317,7 @@ void MainComponent::resized()
     totalTimeLabel.setBounds   (timeRow.removeFromRight (80));
 
     // 中間 waveform
-    auto waveformArea = area.removeFromTop (area.getHeight() * 0.60f);
+    auto waveformArea = area.removeFromTop (area.getHeight() * 0.68f);
     waveformDisplay.setBounds (waveformArea.reduced (0, 5));
     
     // 在 Waveform 與 EQ 中間加入 20px 間距
@@ -613,6 +618,39 @@ void MainComponent::updateWindowTitleForFolder (const juce::File& folder)
    #endif
 }
 
+void MainComponent::updateABMarkersOnWaveform()
+{
+    const double duration = transportSource.getLengthInSeconds();
+
+    if (duration <= 0.0)
+    {
+        waveformDisplay.setAMarkerPosition (0.0, false);
+        waveformDisplay.setBMarkerPosition (0.0, false);
+        return;
+    }
+
+    const bool abOn = abRepeatButton.getToggleState();
+
+    // A 線顯示條件：A 在 [0, duration] 且有勾 A-B
+    bool showA = abOn
+                 && (loopPointA >= 0.0)
+                 && (loopPointA <= duration);
+
+    // B 線顯示條件：B > A 且 B 在範圍內且有勾 A-B
+    bool showB = abOn
+                 && (loopPointB > loopPointA)
+                 && (loopPointB <= duration);
+
+    if (showA)
+        waveformDisplay.setAMarkerPosition (loopPointA / duration, true);
+    else
+        waveformDisplay.setAMarkerPosition (0.0, false);
+
+    if (showB)
+        waveformDisplay.setBMarkerPosition (loopPointB / duration, true);
+    else
+        waveformDisplay.setBMarkerPosition (0.0, false);
+}
 
 void MainComponent::togglePlayPause()
 {
@@ -717,11 +755,30 @@ void MainComponent::buttonClicked (juce::Button* button)
     {
         loopPointA = transportSource.getCurrentPosition();
         DBG ("Set A = " + juce::String (loopPointA));
+        // 立刻更新 Waveform 上的 A/B 線
+        updateABMarkersOnWaveform();
     }
     else if (button == &setBButton)
     {
         loopPointB = transportSource.getCurrentPosition();
         DBG ("Set B = " + juce::String (loopPointB));
+        // 立刻更新 Waveform 上的 A/B 線
+        updateABMarkersOnWaveform();
+    }
+    else if (button == &abRepeatButton)
+    {
+        // 勾選/取消 A-B 時，更新顯示
+        updateABMarkersOnWaveform();
+    }
+    else if (button == &clearABButton) // 清除 A/B
+    {
+        loopPointA = -1.0;
+        loopPointB = -1.0;
+
+        DBG ("Clear A/B markers");
+
+        // 立刻讓 Waveform 把線清掉
+        updateABMarkersOnWaveform();
     }
 }
 
@@ -771,6 +828,9 @@ void MainComponent::timerCallback()
             currentTimeLabel.setText (secondsToTimeString (currentPos), juce::dontSendNotification);
             totalTimeLabel.setText   (secondsToTimeString (duration),   juce::dontSendNotification);
             waveformDisplay.setPlayheadPosition (norm);
+            
+            // ===== 更新 A / B 線位置 =====
+            updateABMarkersOnWaveform();
         }
         
         #if JUCE_MAC
