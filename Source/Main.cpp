@@ -9,6 +9,15 @@
 #include <JuceHeader.h>
 #include "MainComponent.h"
 
+// 自己定義一組 Command ID
+namespace CommandIDs
+{
+    enum
+    {
+        about = 0x2000
+    };
+}
+
 //==============================================================================
 class AudioPlayerApplication  : public juce::JUCEApplication
 {
@@ -55,7 +64,9 @@ public:
         This class implements the desktop window that contains an instance of
         our MainComponent class.
     */
-    class MainWindow    : public juce::DocumentWindow
+    class MainWindow    : public juce::DocumentWindow,
+                          public juce::MenuBarModel,
+                          public juce::ApplicationCommandTarget
     {
     public:
         MainWindow (juce::String name)
@@ -73,8 +84,28 @@ public:
             setResizable (true, true);
             centreWithSize (getWidth(), getHeight());
            #endif
+            
+            //=== About / Menu 相關設定 ==========================================
+            commandManager.registerAllCommandsForTarget (this);
+            commandManager.setFirstCommandTarget (this);
+            setApplicationCommandManagerToWatch (&commandManager);
+            
+           #if JUCE_MAC
+            // 把「About」加到 Apple menu 的最上方
+            juce::PopupMenu extraApple;
+            extraApple.addCommandItem (&commandManager, CommandIDs::about);
+
+            juce::MenuBarModel::setMacMainMenu (this, &extraApple);
+           #endif
 
             setVisible (true);
+        }
+        
+        ~MainWindow() override
+        {
+           #if JUCE_MAC
+            juce::MenuBarModel::setMacMainMenu (nullptr);
+           #endif
         }
 
         void closeButtonPressed() override
@@ -91,8 +122,92 @@ public:
            you really have to override any DocumentWindow methods, make sure your
            subclass also calls the superclass's method.
         */
+        
+        //==============================================================================
+        // MenuBarModel
+        //==============================================================================
+        juce::StringArray getMenuBarNames() override
+        {
+            return {};  // 回傳空 → 不顯示任何自訂 menu
+        }
+
+        juce::PopupMenu getMenuForIndex (int topLevelMenuIndex,
+                                         const juce::String& /*menuName*/) override
+        {
+            return {};
+        }
+
+        void menuItemSelected (int /*menuItemID*/,
+                               int /*topLevelMenuIndex*/) override
+        {
+            // 不用管，指令由 ApplicationCommandTarget::perform 處理
+        }
+        
+        //==============================================================================
+        // ApplicationCommandTarget
+        //==============================================================================
+        juce::ApplicationCommandTarget* getNextCommandTarget() override
+        {
+            // 如果之後要讓 MainComponent 也收 command，可以在這裡回傳它
+            return nullptr;
+        }
+
+        void getAllCommands (juce::Array<juce::CommandID>& commands) override
+        {
+            // 告訴 CommandManager：支援哪些 command
+            commands.add (CommandIDs::about);
+        }
+
+        void getCommandInfo (juce::CommandID commandID,
+                             juce::ApplicationCommandInfo& result) override
+        {
+            if (commandID == CommandIDs::about)
+            {
+                auto* app = juce::JUCEApplication::getInstance();
+                juce::String appName    = app ? app->getApplicationName()    : "AudioPlayer";
+                juce::String description = "Show information about this app";
+
+                result.setInfo ("About " + appName,
+                                description,
+                                "General",
+                                0);
+
+                // 不特別設定快捷鍵，macOS 自己會有 About 的慣例
+            }
+        }
+
+        bool perform (const InvocationInfo& info) override
+        {
+            if (info.commandID == CommandIDs::about)
+            {
+                showAboutDialog();
+                return true;
+            }
+
+            return false;
+        }
 
     private:
+        juce::ApplicationCommandManager commandManager;
+        
+        void showAboutDialog()
+        {
+            auto* app = juce::JUCEApplication::getInstance();
+            juce::String appName    = app ? app->getApplicationName()    : "AudioPlayer";
+            juce::String appVersion = app ? app->getApplicationVersion() : juce::String();
+
+            juce::String text;
+            text << appName << "\n"
+                 << "Version " << appVersion << "\n\n"
+                 << "© 2025 Wei-Cheng Ling\n"
+                 << "Built with JUCE.";
+            
+            juce::AlertWindow::showMessageBoxAsync (
+                juce::AlertWindow::NoIcon,
+                "About " + appName,
+                text);
+        }
+        
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainWindow)
     };
 
