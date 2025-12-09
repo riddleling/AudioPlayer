@@ -638,6 +638,7 @@ void MainComponent::updateABMarkersOnWaveform()
 
     // B 線顯示條件：B > A 且 B 在範圍內且有勾 A-B
     bool showB = abOn
+                 && (loopPointB >= 0.0)
                  && (loopPointB > loopPointA)
                  && (loopPointB <= duration);
 
@@ -760,6 +761,9 @@ void MainComponent::buttonClicked (juce::Button* button)
     }
     else if (button == &setBButton)
     {
+        if (loopPointA < 0.0)
+            loopPointA = 0.0;  // 自動補 A
+        
         loopPointB = transportSource.getCurrentPosition();
         DBG ("Set B = " + juce::String (loopPointB));
         // 立刻更新 Waveform 上的 A/B 線
@@ -846,6 +850,7 @@ void MainComponent::timerCallback()
 
         //==== A-B REPEAT（優先權最高）====
         const bool useAB = abRepeatButton.getToggleState()
+                           && (loopPointA >= 0.0)
                            && (loopPointB > loopPointA)
                            && (loopPointB <= duration);
 

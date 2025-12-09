@@ -85,31 +85,53 @@ public:
                                    endTime,
                                    bottomChannel,
                                    1.0f);
-
+            
             // =========================================================
-            // 畫 playhead（整個高度一條直線）
+            // 座標 / 線寬設定（避免線黏在邊界太細）
             // =========================================================
             auto boundsF = getLocalBounds().toFloat();
-            auto x = (float) (boundsF.getX() + playheadPosNorm * boundsF.getWidth());
 
-            g.setColour (juce::Colours::red);
-            g.drawLine (x, boundsF.getY(), x, boundsF.getBottom(), 2.0f);
+            const float playheadWidth = 2.0f;
+            const float markerWidth   = 1.5f;
+
+            auto adjustX = [boundsF](float x, float lineWidth) -> float
+            {
+                const float half = lineWidth * 0.5f;
+                const float minX = boundsF.getX() + half;
+                const float maxX = boundsF.getRight() - half;
+                return juce::jlimit (minX, maxX, x);
+            };
+
+            // =========================================================
+            // 畫 playhead（紅色）
+            // =========================================================
+            {
+                float x = boundsF.getX() + (float) (playheadPosNorm * boundsF.getWidth());
+                x = adjustX (x, playheadWidth);
+
+                g.setColour (juce::Colours::red);
+                g.drawLine (x, boundsF.getY(), x, boundsF.getBottom(), playheadWidth);
+            }
             
             // =========================================================
             // 畫 A / B 標記線（如果有開啟）
             // =========================================================
             if (showAMarker)
             {
-                auto ax = (float) (boundsF.getX() + aMarkerPosNorm * boundsF.getWidth());
+                float ax = boundsF.getX() + (float) (aMarkerPosNorm * boundsF.getWidth());
+                ax = adjustX (ax, markerWidth);
+
                 g.setColour (juce::Colours::green); // A 線：綠色
-                g.drawLine (ax, boundsF.getY(), ax, boundsF.getBottom(), 1.5f);
+                g.drawLine (ax, boundsF.getY(), ax, boundsF.getBottom(), markerWidth);
             }
 
             if (showBMarker)
             {
-                auto bx = (float) (boundsF.getX() + bMarkerPosNorm * boundsF.getWidth());
+                float bx = boundsF.getX() + (float) (bMarkerPosNorm * boundsF.getWidth());
+                bx = adjustX (bx, markerWidth);
+
                 g.setColour (juce::Colours::blue); // B 線：藍色
-                g.drawLine (bx, boundsF.getY(), bx, boundsF.getBottom(), 1.5f);
+                g.drawLine (bx, boundsF.getY(), bx, boundsF.getBottom(), markerWidth);
             }
         }
         else

@@ -176,8 +176,8 @@ private:
     juce::TextButton  setBButton;
     juce::TextButton  clearABButton;
 
-    double loopPointA = 0.0;
-    double loopPointB = 0.0;
+    double loopPointA = -1.0;
+    double loopPointB = -1.0;
 
     // ==== 3-band EQ Chain ====
     juce::dsp::ProcessorChain<
