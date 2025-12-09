@@ -317,7 +317,7 @@ void MainComponent::resized()
     totalTimeLabel.setBounds   (timeRow.removeFromRight (80));
 
     // 中間 waveform
-    auto waveformArea = area.removeFromTop (area.getHeight() * 0.68f);
+    auto waveformArea = area.removeFromTop (static_cast<int> (area.getHeight() * 0.68f));
     waveformDisplay.setBounds (waveformArea.reduced (0, 5));
     
     // 在 Waveform 與 EQ 中間加入 20px 間距
@@ -499,10 +499,10 @@ void MainComponent::updateEqFilters()
     const float midGainLin  = juce::Decibels::decibelsToGain (midGainDb);
     const float highGainLin = juce::Decibels::decibelsToGain (highGainDb);
 
-    const double lowFreq  = 200.0;
-    const double midFreq  = 1000.0;
-    const double highFreq = 6000.0;
-    const double q        = 0.707;
+    const float lowFreq  = 200.0f;
+    const float midFreq  = 1000.0f;
+    const float highFreq = 6000.0f;
+    const float q        = 0.707f;
 
     *lowBand.state  = *Coefficients::makeLowShelf   (sampleRateForEq, lowFreq,  q, lowGainLin);
     *midBand.state  = *Coefficients::makePeakFilter (sampleRateForEq, midFreq,  q, midGainLin);
