@@ -148,11 +148,11 @@ void juceNowPlayingSetTrackInfo (const juce::String& title,
         if (nsImage != nil)
         {
             MPMediaItemArtwork* artwork =
-                [[MPMediaItemArtwork alloc] initWithBoundsSize: nsImage.size
-                                                requestHandler:^NSImage* (CGSize size)
-                 {
-                     return nsImage;
-                 }];
+            [[[MPMediaItemArtwork alloc] initWithBoundsSize: nsImage.size
+                                                            requestHandler:^NSImage* (CGSize size)
+                             {
+                                 return nsImage;
+                             }] autorelease];
 
             info[MPMediaItemPropertyArtwork] = artwork;
         }
@@ -180,7 +180,7 @@ void juceNowPlayingUpdatePlayback (double positionSeconds,
         if (current == nil)
             return;
 
-        NSMutableDictionary* info = [current mutableCopy];
+        NSMutableDictionary* info = [[current mutableCopy] autorelease];
         if (info == nil)
             return;
 
