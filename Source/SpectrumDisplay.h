@@ -36,6 +36,21 @@ public:
     {
         sampleRate = (newSampleRate > 0.0 ? newSampleRate : 44100.0);
     }
+    
+    // 清除頻譜顯示（停止播放 / 換空資料夾時可以呼叫）
+    void clear() noexcept
+    {
+        // 把 FIFO / FFT / bar 的資料都歸零
+        juce::zeromem (fifo,          sizeof (fifo));
+        juce::zeromem (fftData,       sizeof (fftData));
+        juce::zeromem (barMagnitudes, sizeof (barMagnitudes));
+
+        fifoIndex          = 0;
+        nextFFTBlockReady  = false;
+        hasDataToDraw      = false;   // paint() 會回到 "Spectrum (log scale)" 那個字
+
+        repaint();
+    }
 
     // 從 audio thread 餵 sample（左聲道或 mono）
     void pushNextSample (float sample) noexcept

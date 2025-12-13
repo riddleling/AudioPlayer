@@ -20,6 +20,19 @@ public:
     {
         thumbnail.addChangeListener (this);
     }
+    
+    void clear()
+    {
+        thumbnail.clear();              // 把 audio 資料清掉
+
+        playheadPosNorm = 0.0;
+        aMarkerPosNorm  = 0.0;
+        bMarkerPosNorm  = 0.0;
+        showAMarker     = false;
+        showBMarker     = false;
+
+        repaint();
+    }
 
     void loadFile (const juce::File& file)
     {

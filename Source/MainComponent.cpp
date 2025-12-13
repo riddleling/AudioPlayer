@@ -569,6 +569,28 @@ void MainComponent::playNextInPlaylist()
 
 void MainComponent::loadFolder (const juce::File& folder)
 {
+    // 先把目前正在播放的東西全部停掉、清掉
+    transportSource.stop();
+    transportSource.setSource (nullptr);
+    readerSource.reset();
+    updatePlayButtonText();
+    
+    // UI 狀態也一起歸零
+    positionSlider.setValue (0.0, juce::dontSendNotification);
+    currentTimeLabel.setText ("0:00", juce::dontSendNotification);
+    totalTimeLabel.setText   ("0:00", juce::dontSendNotification);
+    
+    // 清掉 Waveform & Spectrum
+    waveformDisplay.clear();
+    spectrumDisplay.clear();
+    
+    // A-B 狀態也順便清掉
+    loopPointA = -1.0;
+    loopPointB = -1.0;
+    abRepeatButton.setToggleState (false, juce::dontSendNotification);
+    updateABMarkersOnWaveform();
+    
+    // 再來處理新的資料夾內容
     audioFiles.clear();
     currentFileIndex = -1;
 
