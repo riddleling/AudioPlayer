@@ -590,6 +590,15 @@ void MainComponent::loadFolder (const juce::File& folder)
     abRepeatButton.setToggleState (false, juce::dontSendNotification);
     updateABMarkersOnWaveform();
     
+   #if JUCE_MAC
+    // 告訴系統：現在沒有曲目在播放
+    juceNowPlayingReset();
+   #endif
+    
+   #if JUCE_WINDOWS
+    winSMTC.resetNowPlaying();
+   #endif
+    
     // 再來處理新的資料夾內容
     audioFiles.clear();
     currentFileIndex = -1;

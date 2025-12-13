@@ -61,6 +61,9 @@ public:
     void setNowPlaying (const juce::String& title,
                         const juce::String& artist,
                         const juce::String& album);
+    
+    /** 當播放列表變成空的時候，清除 SMTC 顯示狀態 */
+    void resetNowPlaying();
 
 private:
     struct Impl;

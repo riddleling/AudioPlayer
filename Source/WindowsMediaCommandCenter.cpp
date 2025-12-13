@@ -200,6 +200,28 @@ struct WindowsMediaCommandCenter::Impl
 
         updater.Update();
     }
+    
+    void resetNowPlaying()
+    {
+        if (!initialised || !smtc)
+            return;
+
+        // 把顯示資訊清掉，並設為 Stopped
+        auto updater = smtc.DisplayUpdater();
+        updater.ClearAll();  // 清除標題/封面等
+        updater.Update();
+
+        smtc.PlaybackStatus(wmf::MediaPlaybackStatus::Stopped);
+
+        // 時間軸也歸零
+        wmf::SystemMediaTransportControlsTimelineProperties props;
+        wf::TimeSpan zero{ 0 };
+        props.StartTime(zero);
+        props.MinSeekTime(zero);
+        props.MaxSeekTime(zero);
+        props.Position(zero);
+        smtc.UpdateTimelineProperties(props);
+    }
 
     static winrt::hstring toH(const juce::String& s)
     {
@@ -241,6 +263,11 @@ void WindowsMediaCommandCenter::setNowPlaying(const juce::String& title,
     const juce::String& album)
 {
     impl->setNowPlaying(title, artist, album);
+}
+
+void WindowsMediaCommandCenter::resetNowPlaying()
+{
+    impl->resetNowPlaying();
 }
 
 #endif // JUCE_WINDOWS

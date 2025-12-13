@@ -194,4 +194,18 @@ void juceNowPlayingUpdatePlayback (double positionSeconds,
     }
 }
 
+void juceNowPlayingReset()
+{
+    @autoreleasepool
+    {
+        MPNowPlayingInfoCenter* center = [MPNowPlayingInfoCenter defaultCenter];
+        if (center == nil)
+            return;
+
+        // 把現在播放資訊清空
+        center.nowPlayingInfo = nil;
+        center.playbackState  = MPNowPlayingPlaybackStateStopped;
+    }
+}
+
 #endif // JUCE_MAC

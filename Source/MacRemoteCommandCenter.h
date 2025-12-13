@@ -25,6 +25,7 @@ void juceNowPlayingSetTrackInfo (const juce::String& title,
 void juceNowPlayingUpdatePlayback (double positionSeconds,
                                    bool isPlaying);
 
+void juceNowPlayingReset();
 
 
 class MacRemoteCommandCenter
