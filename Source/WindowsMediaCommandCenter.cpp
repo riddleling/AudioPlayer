@@ -30,13 +30,7 @@ struct WindowsMediaCommandCenter::Impl
 
     Impl()
     {
-        // 建議在 App 層級先 init_apartment，
-        // 這裡 try/catch 只是保險，避免重複呼叫丟例外
-        try
-        {
-            winrt::init_apartment(winrt::apartment_type::single_threaded);
-        }
-        catch (...) {}
+        
     }
 
     ~Impl()

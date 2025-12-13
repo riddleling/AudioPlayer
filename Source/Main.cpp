@@ -9,6 +9,10 @@
 #include <JuceHeader.h>
 #include "MainComponent.h"
 
+#if JUCE_WINDOWS
+ #include <winrt/base.h>
+#endif
+
 // 自己定義一組 Command ID
 namespace CommandIDs
 {
@@ -33,6 +37,19 @@ public:
     void initialise (const juce::String& commandLine) override
     {
         // This method is where you should put your application's initialisation code..
+        
+       #if JUCE_WINDOWS
+        // 只在 Windows 上，先把主 thread 設成 STA
+        try
+        {
+            winrt::init_apartment (winrt::apartment_type::single_threaded);
+        }
+        catch (...)
+        {
+            // 如果已經被別的程式庫用不同模式初始化，這裡可能丟例外
+            // 你可以先這樣吃掉，之後如果要嚴格檢查再改
+        }
+       #endif
 
         mainWindow.reset (new MainWindow (getApplicationName()));
     }
