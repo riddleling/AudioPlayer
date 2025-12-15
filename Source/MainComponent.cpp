@@ -323,7 +323,11 @@ void MainComponent::resized()
     totalTimeLabel.setBounds   (timeRow.removeFromRight (80));
 
     // 中間 waveform
-    auto waveformArea = area.removeFromTop (static_cast<int> (area.getHeight() * 0.68f));
+    float waveformHeightRatio = 0.68f;
+    #if JUCE_ANDROID
+    waveformHeightRatio = 0.61f;
+    #endif
+    auto waveformArea = area.removeFromTop (static_cast<int> (area.getHeight() * waveformHeightRatio));
     waveformDisplay.setBounds (waveformArea.reduced (0, 5));
     
     // 在 Waveform 與 EQ 中間加入 20px 間距
