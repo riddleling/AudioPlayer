@@ -107,6 +107,11 @@ MainComponent::MainComponent()
     startTimerHz (20);       // 20Hz -> 每 50ms 更新 UI
     updatePlayButtonText();
     
+    #if JUCE_ANDROID || JUCE_IOS
+    juce::Desktop::getInstance().setKioskModeComponent (getTopLevelComponent(), true);
+    juce::Desktop::setScreenSaverEnabled (false);
+    #endif
+    
     #if JUCE_MAC
      // MPRemoteCommandCenter → 對應到你的播放邏輯
      remoteCommands.onPlay = [this]
@@ -277,16 +282,10 @@ void MainComponent::resized()
 {
     auto area = getLocalBounds().reduced (10);
     
-    #if JUCE_ANDROID
+    #if JUCE_ANDROID || JUCE_IOS
     area.removeFromLeft (5);
     area.removeFromRight (5);
-    juce::Desktop::getInstance().setKioskModeComponent (getTopLevelComponent(), true);
     #endif
-    
-    #if JUCE_ANDROID || JUCE_IOS
-    juce::Desktop::setScreenSaverEnabled (false);
-    #endif
-    
 
     // 左邊 180px 給檔案列表
     auto listArea = area.removeFromLeft (180);
