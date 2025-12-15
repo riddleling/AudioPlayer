@@ -107,8 +107,11 @@ MainComponent::MainComponent()
     startTimerHz (20);       // 20Hz -> 每 50ms 更新 UI
     updatePlayButtonText();
     
-    #if JUCE_ANDROID || JUCE_IOS
+    #if JUCE_ANDROID
     juce::Desktop::getInstance().setKioskModeComponent (getTopLevelComponent(), true);
+    #endif
+    
+    #if JUCE_ANDROID || JUCE_IOS
     juce::Desktop::setScreenSaverEnabled (false);
     #endif
     
@@ -281,6 +284,10 @@ void MainComponent::releaseResources()
 void MainComponent::resized()
 {
     auto area = getLocalBounds().reduced (10);
+    
+    #if JUCE_IOS
+    area.removeFromTop (20);
+    #endif
     
     #if JUCE_ANDROID || JUCE_IOS
     area.removeFromLeft (5);
