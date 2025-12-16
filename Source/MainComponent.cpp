@@ -1,5 +1,10 @@
 #include "MainComponent.h"
 
+#if JUCE_MAC
+ #include "MacWindowHelpers.h"
+#endif
+
+
 MainComponent::MainComponent()
     : thumbnailCache (10),
       waveformDisplay (formatManager, thumbnailCache)
@@ -367,6 +372,13 @@ void MainComponent::resized()
 void MainComponent::parentHierarchyChanged()
 {
     juce::AudioAppComponent::parentHierarchyChanged();
+    
+    #if JUCE_MAC
+    if (auto* peer = getPeer())
+    {
+        juceSetWindowAppIcon (peer->getNativeHandle());
+    }
+    #endif
 
     #if JUCE_WINDOWS
     if (auto* peer = getPeer())

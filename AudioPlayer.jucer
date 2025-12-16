@@ -27,6 +27,10 @@
             file="Source/WindowsMediaCommandCenter.h"/>
       <FILE id="ZQes1z" name="WindowsMediaCommandCenter.cpp" compile="1"
             resource="0" file="Source/WindowsMediaCommandCenter.cpp"/>
+      <FILE id="KcbKH2" name="MacWindowHelpers.h" compile="0" resource="0"
+            file="Source/MacWindowHelpers.h"/>
+      <FILE id="pqY82t" name="MacWindowHelpers.mm" compile="1" resource="0"
+            file="Source/MacWindowHelpers.mm"/>
     </GROUP>
   </MAINGROUP>
   <MODULES>
