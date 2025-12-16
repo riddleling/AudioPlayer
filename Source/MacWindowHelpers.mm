@@ -33,7 +33,7 @@ void juceSetWindowAppIcon (void* nsViewHandle)
             return;
 
         // 先拿 App bundle 路徑，當作預設
-        NSBundle* bundle     = [NSBundle mainBundle];
+        NSBundle* bundle = [NSBundle mainBundle];
         NSString* nsPath = [bundle bundlePath];
 
         if (nsPath == nil || [nsPath length] == 0)
