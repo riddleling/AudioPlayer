@@ -1,6 +1,6 @@
 # AudioPlayer
 
-A lightweight audio player.
+A lightweight audio player built with JUCE.
 
 ## Features
 
